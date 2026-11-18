@@ -137,14 +137,28 @@ export class HubPage {
 
   async submit() {
     await expect(this.submitButton).toBeEnabled({ timeout: 15000 });
-    await this.submitButton.click();
 
-    // Completion alert (snackbar) - must not be an error toast
+    // Completion alert (snackbar). The UI shows "Upload complete" slightly before the
+    // app accepts a submit, so retry while the app answers "File is still uploading".
     const alert = this.page.locator('mat-snack-bar-container').first();
+    let alertText = '';
 
-    await expect(alert).toBeVisible({ timeout: 30000 });
-    const alertText = (await alert.innerText()).replace(/\s+/g, ' ').trim();
-    console.log(`Completion alert: ${alertText}`);
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      await this.submitButton.click();
+
+      await expect(alert).toBeVisible({ timeout: 30000 });
+      alertText = (await alert.innerText()).replace(/\s+/g, ' ').trim();
+      console.log(`Submit attempt ${attempt} alert: ${alertText}`);
+
+      if (!/still uploading/i.test(alertText)) break;
+
+      await expect(alert).toBeHidden({ timeout: 15000 });
+      await this.page.waitForTimeout(1000);
+    }
+
+    expect(alertText, 'Submit should not end on an upload-in-progress alert').not.toMatch(
+      /still uploading/i
+    );
     await expect(alert).not.toHaveClass(/toast-error/);
     expect(alertText).toMatch(/drawing added successfully/i);
 
