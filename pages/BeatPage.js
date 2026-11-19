@@ -122,32 +122,48 @@ export class BeatPage {
       .trim()
       .match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
     if (!match) {
-      throw new Error(`EndDate must be DD/MM/YYYY, received: "${value}"`);
+      throw new Error(`Date must be DD/MM/YYYY, received: "${value}"`);
     }
     return new Date(Date.UTC(+match[3], +match[2] - 1, +match[1]));
   }
 
-  // Picks the end date in the second calendar ("Open calendar" #2)
-  async selectEndDate(value) {
+  // Picks a date in one of the form's calendars ('Open calendar' button 0 = start, 1 = end).
+  async selectDate(calendarIndex, value, label) {
     const date = this.parseDate(value);
     const dd = String(date.getUTCDate()).padStart(2, '0');
     const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
     const yyyy = date.getUTCFullYear();
-    const label = `${dd}/${mm}/${yyyy}`;
+    const dayLabel = `${dd}/${mm}/${yyyy}`;
 
-    await this.calendarButtons.nth(1).click();
+    await this.calendarButtons.nth(calendarIndex).click();
 
-    const dayButton = this.page.getByRole('button', { name: label });
+    const dayButton = this.page.getByRole('button', { name: dayLabel });
     const nextMonth = this.page.getByRole('button', { name: 'Next month' });
+    const previousMonth = this.page.getByRole('button', { name: 'Previous month' });
 
-    // Move forward until the day is on screen (max 24 months)
+    // Move towards the wanted month until the day is on screen (max 24 months)
+    const target = date.getUTCFullYear() * 12 + date.getUTCMonth();
+    const now = new Date();
+    const current = now.getFullYear() * 12 + now.getMonth();
+    const stepButton = target < current ? previousMonth : nextMonth;
+
     for (let i = 0; i < 24 && !(await dayButton.first().isVisible()); i++) {
-      await nextMonth.click();
+      await stepButton.click();
     }
 
     await expect(dayButton.first()).toBeVisible({ timeout: 10000 });
     await dayButton.first().click();
-    console.log(`End date selected: ${label}`);
+    console.log(`${label} date selected: ${dayLabel}`);
+  }
+
+  // StartDate is optional: when empty the form's default start date is kept.
+  async selectStartDate(value) {
+    if (String(value ?? '').trim() === '') return;
+    await this.selectDate(0, value, 'Start');
+  }
+
+  async selectEndDate(value) {
+    await this.selectDate(1, value, 'End');
   }
 
   // The form starts with one slot; each click on "+" adds one more.
@@ -293,6 +309,7 @@ export class BeatPage {
     await this.enterBeatTitle(data.BeatTitle);
     await this.selectTemplate(data.Template);
     await this.selectFrequency(data.Frequency);
+    await this.selectStartDate(data.StartDate);
     await this.selectEndDate(data.EndDate);
     await this.setSlotCount(data.SlotCount);
     await this.configureSlots(data.SlotTimes, data.SlotPeople);
