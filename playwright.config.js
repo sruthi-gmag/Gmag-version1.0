@@ -13,6 +13,9 @@ export default defineConfig({
   },
 
   use: {
+    // Fail a blocked click or fill quickly instead of waiting for the test timeout
+    actionTimeout: 15000,
+
     baseURL: 'https://grihamantra-qa.web.app',
     browserName: 'chromium',
     headless: false,

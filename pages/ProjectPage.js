@@ -30,6 +30,9 @@ export class ProjectPage {
 
     this.projectsSection = this.projectsHeading.locator('..');
 
+    // Opens the collapsed panel that holds the Projects section
+    this.propertyDetailsToggle = page.getByTestId('toggle-details-btn');
+
     // Add Project button
     this.addProjectButton = this.projectsSection.getByRole('button', {
       name: 'Add Project',
@@ -110,8 +113,30 @@ export class ProjectPage {
     console.log(`Property opened: ${name}`);
   }
 
+  // Open the panel only if it is closed, so a second call does not close it
+  async openPropertyDetails() {
+    await expect(this.propertyDetailsToggle).toBeVisible({
+      timeout: 15000,
+    });
+
+    const isExpanded = await this.propertyDetailsToggle.getAttribute(
+      'aria-expanded'
+    );
+
+    if (isExpanded !== 'true') {
+      await this.propertyDetailsToggle.click();
+    }
+
+    await expect(this.propertyDetailsToggle).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+  }
+
   // Open Add Project dialog
   async clickAddProject() {
+    await this.openPropertyDetails();
+
     await expect(this.projectsHeading).toBeVisible({
       timeout: 15000,
     });
