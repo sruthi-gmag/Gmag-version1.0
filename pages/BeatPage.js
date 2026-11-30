@@ -5,9 +5,9 @@ export class BeatPage {
     this.page = page;
 
     // Navigation
-    this.propertyMenu = page.getByTestId('sidebar-property');
+    this.propertyMenu = page.getByRole('navigation').getByText('Property', { exact: true });
     this.propertySearch = page.getByRole('textbox', { name: 'Search…', exact: true });
-    this.beatMenu = page.getByTestId('sidebar-beat management');
+    this.beatMenu = page.getByRole('navigation').getByText('Beat Management', { exact: true });
 
     // Beat list
     this.addBeatButton = page.getByRole('button', { name: 'Add Beat' });

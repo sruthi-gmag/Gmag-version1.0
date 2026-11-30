@@ -1,5 +1,8 @@
 
-import { expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+
+// How long the test waits for someone to complete the human check by hand
+const HUMAN_CHECK_TIMEOUT = 180000;
 
 class YopmailPage {
   constructor(page) {
@@ -22,6 +25,37 @@ class YopmailPage {
     this.emailFrame = page.frameLocator('iframe#ifmail');
 
     this.inboxIframe = page.locator('iframe#ifinbox');
+
+    // "Please confirm you're human" popup shown by YOPmail
+    this.humanCheckPopup = page.locator('#r_parent');
+  }
+
+  // Pauses until the person running the test completes the human check.
+  // The test never interacts with the check itself.
+  async waitForManualHumanCheck() {
+    if (!(await this.humanCheckPopup.isVisible())) {
+      return;
+    }
+
+    // Give the test extra time so the pause does not use up its timeout
+    const testInfo = test.info();
+    testInfo.setTimeout(testInfo.timeout + HUMAN_CHECK_TIMEOUT);
+
+    await this.page.bringToFront();
+
+    console.log(
+      `ACTION NEEDED: complete the human check in the browser window ` +
+      `within ${HUMAN_CHECK_TIMEOUT / 1000} seconds.`
+    );
+
+    await expect(
+      this.humanCheckPopup,
+      'YOPmail human check was not completed in time'
+    ).toBeHidden({
+      timeout: HUMAN_CHECK_TIMEOUT,
+    });
+
+    console.log('Human check completed. Continuing the test.');
   }
 
   async openInbox(yopmailUrl, inboxUsername) {
@@ -65,6 +99,8 @@ class YopmailPage {
         `Checking GMAG email: ${attempt}/${maxAttempts}`
       );
 
+      await this.waitForManualHumanCheck();
+
       try {
         await email.waitFor({
           state: 'visible',
@@ -83,6 +119,8 @@ class YopmailPage {
       }
 
       if (attempt < maxAttempts) {
+        await this.waitForManualHumanCheck();
+
         await this.refreshButton.click();
 
         await expect(this.inboxIframe).toBeAttached({
@@ -98,6 +136,8 @@ class YopmailPage {
     }
 
     // Open the received email
+    await this.waitForManualHumanCheck();
+
     await email.click();
 
     // Find the Create Password link inside the email

@@ -6,9 +6,9 @@ export class HubPage {
     this.page = page;
 
     // Navigation
-    this.propertyMenu = page.getByTestId('sidebar-property');
+    this.propertyMenu = page.getByRole('navigation').getByText('Property', { exact: true });
     this.searchBox = page.getByRole('textbox', { name: 'Search…', exact: true });
-    this.hubTab = page.getByTestId('hub');
+    this.hubTab = page.getByRole('navigation').getByText('Hub', { exact: true });
     this.addButton = page.getByRole('button', { name: 'Add', exact: true });
 
     // Drawing form

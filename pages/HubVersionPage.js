@@ -6,9 +6,9 @@ export class HubVersionPage {
     this.page = page;
 
     // Navigation
-    this.propertyMenu = page.getByTestId('sidebar-property');
+    this.propertyMenu = page.getByRole('navigation').getByText('Property', { exact: true });
     this.propertySearch = page.getByRole('textbox', { name: 'Search…', exact: true });
-    this.hubTab = page.getByTestId('hub');
+    this.hubTab = page.getByRole('navigation').getByText('Hub', { exact: true });
 
     // Drawing list
     this.drawingSearch = page.getByRole('textbox', { name: 'Search drawings by title,' });

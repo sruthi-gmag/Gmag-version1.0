@@ -16,9 +16,9 @@ export class TaskPage {
     this.page = page;
 
     // Navigation
-    this.propertyMenu = page.getByTestId('sidebar-property');
+    this.propertyMenu = page.getByRole('navigation').getByText('Property', { exact: true });
     this.propertySearch = page.getByRole('textbox', { name: 'Search…', exact: true });
-    this.taskMenu = page.getByTestId('sidebar-task');
+    this.taskMenu = page.getByRole('navigation').getByText('Task', { exact: true });
 
     // Task form (dialog)
     this.dialog = page.getByRole('dialog', { name: 'Add New Task' });
