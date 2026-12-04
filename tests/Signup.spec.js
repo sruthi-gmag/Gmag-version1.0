@@ -1,10 +1,15 @@
 
-const { test, expect } = require('@playwright/test');
+const { test } = require('@playwright/test');
 
 const ExcelUtils = require('../utils/ExcelUtils.js');
 const SignupPage = require('../pages/SignupPage.js');
-const YopmailPage = require('../pages/YopmailPage.js');
 const CreatePasswordPage = require('../pages/CreatePasswordPage.js');
+const { getNextEmailId, waitForActivationLink } = require('../utils/GmailUtils.js');
+
+// Gmail credentials come from the local .env file (not committed)
+if (require('fs').existsSync('.env')) {
+  process.loadEnvFile('.env');
+}
 
 const testData = ExcelUtils.readExcel(
   './test-data/GMAGTestData.xlsx',
@@ -12,6 +17,9 @@ const testData = ExcelUtils.readExcel(
 );
 
 test.describe('GMAG Signup and Password Creation', () => {
+
+  // Rows share one Gmail inbox, so run them one at a time
+  test.describe.configure({ mode: 'default' });
 
   for (const [index, data] of testData.entries()) {
 
@@ -27,6 +35,9 @@ test.describe('GMAG Signup and Password Creation', () => {
       // Step 2: Open registration page
       await signupPage.openRegistration();
 
+      // Only emails that arrive after this point belong to this signup
+      const firstEmailId = await getNextEmailId();
+
       // Step 3: Register user
       await signupPage.registerUser(
         data.Name,
@@ -36,28 +47,21 @@ test.describe('GMAG Signup and Password Creation', () => {
       // Step 4: Acknowledge confirmation
       await signupPage.acknowledgeMessage();
 
-      // Step 5: Open YOPmail inbox
-      const yopmailPage = new YopmailPage(page);
+      // Step 5: Read the activation link from Gmail
+      const activationUrl =
+        await waitForActivationLink(firstEmailId);
 
-      await yopmailPage.openInbox(
-        data.YopmailUrl,
-        data.YopmailInbox
-      );
+      // Step 6: Create password
+      await page.goto(activationUrl);
 
-      // Step 6: Find password creation email
-      const passwordPageTab =
-        await yopmailPage.openPasswordCreationEmail();
-
-      // Step 7: Create password
-      const createPasswordPage =
-        new CreatePasswordPage(passwordPageTab);
+      const createPasswordPage = new CreatePasswordPage(page);
 
       await createPasswordPage.createPassword(
         data.Password,
         data.ConfirmPassword
       );
 
-      // Step 8: Verify login page
+      // Step 7: Verify login page
       await createPasswordPage.verifyLoginPage();
 
       console.log(

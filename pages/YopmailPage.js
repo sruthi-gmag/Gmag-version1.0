@@ -9,12 +9,12 @@ class YopmailPage {
     this.page = page;
 
     this.inboxInput = page.getByRole('textbox', {
-      name: 'Login',
+      name: 'Enter your chosen disposable email address',
     });
 
-    this.checkInboxButton = page.getByTitle(
-      'Check Inbox @yopmail.com'
-    );
+    this.checkInboxButton = page.getByRole('button', {
+      name: 'Open inbox',
+    });
 
     this.refreshButton = page.getByRole('button', {
       name: '',

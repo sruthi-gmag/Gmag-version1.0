@@ -78,9 +78,12 @@ class SignupPage {
   }
 
   async acknowledgeMessage() {
-    if (await this.gotItButton.isVisible().catch(() => false)) {
-      await this.gotItButton.click();
-    }
+    // Waiting for the confirmation proves the signup was accepted
+    await expect(this.gotItButton).toBeVisible({
+      timeout: 15000,
+    });
+
+    await this.gotItButton.click();
   }
 }
 
