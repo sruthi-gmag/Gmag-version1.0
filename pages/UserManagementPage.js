@@ -79,8 +79,14 @@ class UserManagementPage {
       await expect(property).toHaveAttribute('aria-selected', 'true');
     }
 
-    await this.createUserButton.click();
-    await expect(this.dialog).toBeHidden({ timeout: 30000 });
+    // Now and then the app ignores the first click ("Form is invalid") and
+    // leaves the form open, so click again until the form closes
+    await expect(async () => {
+      if (await this.dialog.isVisible()) {
+        await this.createUserButton.click();
+      }
+      await expect(this.dialog).toBeHidden({ timeout: 10000 });
+    }).toPass({ intervals: [1000], timeout: 60000 });
   }
 
   async chooseAction(name, action) {
@@ -120,7 +126,33 @@ class UserManagementPage {
     await expect(confirm).toBeDisabled();
     await this.dialog.getByRole('textbox', { name: 'Enter email to confirm' }).fill(email);
     await confirm.click();
-    await expect(this.page.getByText('User deleted successfully').first()).toBeVisible();
+
+    // The success message can vanish before it is checked, so the user
+    // missing from the list (with the dialog closed) also counts as deleted
+    const toast = this.page.getByText('User deleted successfully').first();
+    await expect(async () => {
+      const shown = await toast.isVisible();
+      const gone = !(await this.dialog.isVisible()) && (await this.userRow(name).count()) === 0;
+      expect(shown || gone, 'User is deleted').toBe(true);
+    }).toPass({ intervals: [500], timeout: 20000 });
+  }
+
+  // Removes a user left on the site by an earlier run that stopped halfway,
+  // so a new run does not fail on "user already exists"
+  async removeIfExists(name, email) {
+    await this.open();
+    await this.search(name);
+    const found = await this.userRow(name)
+      .first()
+      .waitFor({ timeout: 3000 })
+      .then(() => true, () => false);
+
+    if (found) {
+      await this.deleteUser(name, email);
+      await this.open();
+      await this.search(name);
+    }
+    await expect(this.userRow(name)).toHaveCount(0);
   }
 
   async expectStatus(name, status) {

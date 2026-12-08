@@ -23,11 +23,8 @@ test.describe('TC1 - User Management - inactive user', () => {
 
       const userManagement = await loginAsAdmin(page);
 
-      await userManagement.search(user.Name);
-      await expect(
-        userManagement.userRow(user.Name),
-        'Use a new Name and Email in the UserManagement sheet'
-      ).toHaveCount(0);
+      // A user left by an earlier run that stopped halfway is removed first
+      await userManagement.removeIfExists(user.Name, user.Email);
 
       // The QA app delivers all activation emails to the test Gmail inbox
       const firstEmailId = await getNextEmailId();

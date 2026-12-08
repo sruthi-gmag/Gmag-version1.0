@@ -5,12 +5,12 @@ const {
   roles,
   loginAsAdmin,
   expectLoginAccess,
+  createActiveUser,
 } = require('../utils/UserManagementUtils.js');
 
-// Run UserManagementActivation.spec.js first: it creates the active users
 test.describe.configure({ mode: 'default' });
 
-// Uses the users that TC2 activated, and deletes them at the end
+// Adds and activates each user itself, and deletes the user at the end
 test.describe('TC3 - User Management - active user', () => {
 
   for (const user of users) {
@@ -21,9 +21,9 @@ test.describe('TC3 - User Management - active user', () => {
 
       const userManagement = await loginAsAdmin(page);
 
-      await test.step('User is Active (run TC2 first)', async () => {
-        await userManagement.expectStatus(user.Name, 'Active');
-      });
+      // Adds and activates its own user, so it runs alone or after any other test
+      await test.step('Add the user and activate from the email', () =>
+        createActiveUser(userManagement, browser, user));
 
       await test.step('View Details shows the user', async () => {
         await userManagement.chooseAction(user.Name, 'View Details');

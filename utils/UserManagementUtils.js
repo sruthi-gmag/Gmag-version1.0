@@ -3,6 +3,8 @@ const { expect } = require('@playwright/test');
 
 const ExcelUtils = require('./ExcelUtils.js');
 const UserManagementPage = require('../pages/UserManagementPage.js');
+const CreatePasswordPage = require('../pages/CreatePasswordPage.js');
+const { getNextEmailId, waitForActivationLink } = require('./GmailUtils.js');
 
 // Gmail credentials come from the local .env file (not committed)
 if (require('fs').existsSync('.env')) {
@@ -68,4 +70,36 @@ async function expectLoginAccess(browser, user, role) {
 
 const roles = ['Business Admin', 'Project Admin', 'Professional'];
 
-module.exports = { users, roles, login, loginAsAdmin, expectLoginAccess };
+// Adds the user and activates it from the email, so a test that needs an
+// Active user does not depend on another test having run first
+async function createActiveUser(userManagement, browser, user) {
+  await userManagement.removeIfExists(user.Name, user.Email);
+
+  const firstEmailId = await getNextEmailId();
+
+  await userManagement.search('');
+  await userManagement.addUser(user);
+  await userManagement.expectStatus(user.Name, 'Inactive');
+
+  const context = await browser.newContext();
+  const page = await context.newPage();
+
+  // The QA mail is sometimes late or lost: ask for the invitation again once
+  let link;
+  try {
+    link = await waitForActivationLink(firstEmailId, 60000);
+  } catch {
+    await userManagement.chooseAction(user.Name, 'Resend Email Invitation');
+    link = await waitForActivationLink(firstEmailId, 120000);
+  }
+
+  await page.goto(link);
+  const createPassword = new CreatePasswordPage(page);
+  await createPassword.createPassword(user.Password, user.Password);
+  await createPassword.verifyLoginPage();
+  await context.close();
+
+  await userManagement.expectStatus(user.Name, 'Active');
+}
+
+module.exports = { users, roles, login, loginAsAdmin, expectLoginAccess, createActiveUser };

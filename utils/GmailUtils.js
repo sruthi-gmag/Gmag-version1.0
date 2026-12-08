@@ -80,7 +80,7 @@ async function findActivationLinks(firstId) {
 }
 
 // Polls Gmail until this signup's activation email arrives
-async function waitForActivationLink(firstId) {
+async function waitForActivationLink(firstId, timeout = 90000) {
   let link = null;
 
   await expect
@@ -88,7 +88,7 @@ async function waitForActivationLink(firstId) {
       async () => (link = (await findActivationLinks(firstId))[0] || null),
       {
         message: 'GMAG password creation email was not received',
-        timeout: 90000,
+        timeout,
         intervals: [5000],
       }
     )

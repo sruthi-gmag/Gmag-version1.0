@@ -24,11 +24,8 @@ test.describe('TC2 - User Management - activate inactive user', () => {
 
       const userManagement = await loginAsAdmin(page);
 
-      await userManagement.search(user.Name);
-      await expect(
-        userManagement.userRow(user.Name),
-        'Use a new Name and Email in the UserManagement sheet'
-      ).toHaveCount(0);
+      // A user left by an earlier run that stopped halfway is removed first
+      await userManagement.removeIfExists(user.Name, user.Email);
 
       const firstEmailId = await getNextEmailId();
 

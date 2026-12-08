@@ -35,11 +35,12 @@ export class LoginPage {
   }
 
   async openLoginPage() {
-    await this.page.goto('/login');
-
-    await expect(this.emailInput).toBeVisible({
-      timeout: 15000,
-    });
+    // The QA site can take 30+ seconds to fire its "load" event (maps, fonts),
+    // so wait only for the page and then for the form, and retry once if needed
+    await expect(async () => {
+      await this.page.goto('/login', { waitUntil: 'domcontentloaded' });
+      await expect(this.emailInput).toBeVisible({ timeout: 30000 });
+    }).toPass({ intervals: [1000], timeout: 150000 });
   }
 
   async login(email, password) {
