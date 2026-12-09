@@ -1,0 +1,18 @@
+Reading Excel: D:\sruthi\GMAG\test-data\GMAGTestData.xlsx
+Worksheet: Login
+Reading Excel: D:\sruthi\GMAG\test-data\GMAGTestData.xlsx
+Worksheet: Scout
+Login successful.
+Creating Scout report: scout 67 | Template: Test 123
+Scout report created: scout 67
+Scout report processed successfully: scout 67
+Creating Scout report: scout 68 | Template: Test 123
+Scout report created: scout 68
+Scout report processed successfully: scout 68
+Creating Scout report: scout 68 | Template: Test 123
+Scout report created: scout 68
+Scout report processed successfully: scout 68
+Creating Scout report: scout 69 | Template: Test 123
+Scout report created: scout 69
+Scout report processed successfully: scout 69
+All Scout reports processed.

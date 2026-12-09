@@ -1,0 +1,6 @@
+Reading Excel: D:\sruthi\GMAG\test-data\GMAGTestData.xlsx
+Worksheet: Login
+Reading Excel: D:\sruthi\GMAG\test-data\GMAGTestData.xlsx
+Worksheet: Scout
+Login successful.
+Creating Scout report: scout 67 | Template: Test 123

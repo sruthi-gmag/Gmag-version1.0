@@ -1,0 +1,3 @@
+Password creation form submitted.
+GMAG login page displayed successfully.
+Signup completed successfully for yadhu56@yopmail.com
